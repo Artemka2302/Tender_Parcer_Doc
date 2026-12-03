@@ -1,0 +1,53 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tender-document-parser"
+version = "0.1.0"
+description = "Containerized parser for tender documents and archives"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = { text = "MIT" }
+dependencies = [
+  "fastapi>=0.115,<1",
+  "pydantic>=2.10,<3",
+  "pydantic-settings>=2.7,<3",
+  "python-multipart>=0.0.20,<1",
+  "redis>=5.2,<7",
+  "rq>=2.1,<3",
+  "uvicorn[standard]>=0.34,<1",
+]
+
+[project.optional-dependencies]
+full = [
+  "docling>=2.151,<2.153",
+  "openpyxl>=3.1,<4",
+  "pandas>=2.2,<4",
+  "ocrmypdf>=17,<18",
+  "opencv-python-headless>=4.10,<5",
+  "onnxruntime>=1.20,<2",
+  "pillow>=10,<13",
+  "rapidocr>=3,<4",
+  "transformers>=4.50,<5",
+]
+test = [
+  "httpx>=0.28,<1",
+  "pytest>=8.3,<10",
+  "pytest-cov>=6,<8",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tender_parser"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+

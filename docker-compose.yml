@@ -1,0 +1,66 @@
+name: tender-document-parser
+
+services:
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build: .
+    image: tender-document-parser:local
+    environment:
+      TENDER_DATA_DIR: /data
+      TENDER_REDIS_URL: redis://redis:6379/0
+      TENDER_QUEUE_MODE: rq
+      HF_HOME: /models/huggingface
+      HF_HUB_DISABLE_XET: "1"
+      HF_HUB_DOWNLOAD_TIMEOUT: "300"
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "8080:8080"
+    volumes:
+      - parser-data:/data
+      - parser-models:/models
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  worker:
+    image: tender-document-parser:local
+    command: ["python", "-m", "tender_parser.worker"]
+    environment:
+      TENDER_DATA_DIR: /data
+      TENDER_REDIS_URL: redis://redis:6379/0
+      TENDER_QUEUE_MODE: rq
+      HF_HOME: /models/huggingface
+      HF_HUB_DISABLE_XET: "1"
+      HF_HUB_DOWNLOAD_TIMEOUT: "300"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - parser-data:/data
+      - parser-models:/models
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  parser-data:
+  parser-models:
+

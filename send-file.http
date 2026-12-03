@@ -1,0 +1,36 @@
+@baseUrl = http://localhost:8080
+@filePath = /Users/vasilek/Downloads/CHeck_1
+@fileName = CHeck_1.jpg
+
+###
+
+# @name upload
+POST {{baseUrl}}/v1/documents
+Content-Type: multipart/form-data; boundary=TenderBoundary
+Accept: application/json
+
+--TenderBoundary
+Content-Disposition: form-data; name="ocr_mode"
+
+auto
+--TenderBoundary
+Content-Disposition: form-data; name="files"; filename="{{fileName}}"
+Content-Type: application/octet-stream
+
+< {{filePath}}
+--TenderBoundary--
+
+###
+
+GET {{upload.response.body.$.status_url}}
+Accept: application/json
+
+###
+
+GET {{upload.response.body.$.result_url}}
+Accept: application/json
+
+###
+
+GET {{upload.response.body.$.status_url}}/result.md
+Accept: text/markdown
